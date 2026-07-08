@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirna Cakes - Kasir otomatis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            font-size: 13px;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 { font-size: 14px; font-weight: 700; }
+        header p { font-size: 11px; color: #94a3b8; }
+
+        .container {
+            padding: 12px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .card h2 { font-size: 12px; font-weight: 700; }
+
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; color: var(--text-muted); }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .row-grid { display: flex; gap: 10px; }
+        .col-60 { flex: 3; }
+        .col-40 { flex: 2; }
+
+        .btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover { background: #1d4ed8; }
+        .btn-success { background: #059669; }
+
+        .btn-clear { background: transparent; color: var(--danger); border: none; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .btn-del { background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 6px; }
+
+        .cart-empty { text-align: center; padding: 20px 0; color: var(--text-muted); font-size: 11px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #e2e8f0; }
+        .cart-item:last-child { border-bottom: none; }
+        .item-name { font-weight: 600; font-size: 12px; }
+        .item-meta { font-size: 11px; color: var(--text-muted); }
+        .item-right { display: flex; align-items: center; gap: 10px; }
+        .item-price { font-weight: 700; font-size: 12px; }
+
+        .summary-box { background: #f8fafc; border-radius: 6px; padding: 10px; margin: 10px 0; border: 1px solid #e2e8f0; }
+        .summary-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; }
+        .change-box { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-top: 6px; }
+
+        .receipt-container {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 16px;
+            width: 100%;
+        }
+
+        .receipt-paper {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #000000;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Mirna Cakes</h1>
+        <p>Kasir Otomatis</p>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h2>Input Barang</h2>
+                <button class="btn-clear" onclick="resetFormInput()">Reset</button>
+            </div>
+            
+            <div class="form-group">
+                <label>Nama Barang</label>
+                <input type="text" id="prodName" class="form-control" placeholder="Nama barang...">
+            </div>
+
+            <div class="row-grid">
+                <div class="col-60">
+                    <div class="form-group">
+                        <label>Harga (Rp)</label>
+                        <input type="number" id="prodPrice" class="form-control" placeholder="0">
+                    </div>
+                </div>
+                <div class="col-40">
+                    <div class="form-group">
+                        <label>Jumlah</label>
+                        <input type="number" id="prodQty" class="form-control" value="1" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="addToCart()">
+                <i class="fa-solid fa-plus"></i> Tambah
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Keranjang Belanja</h2>
+                <button class="btn-clear" id="btnResetCart" onclick="resetAllCart()" style="display:none;">Kosongkan</button>
+            </div>
+
+            <div id="cartContainer">
+                <div class="cart-empty">Keranjang masih kosong</div>
+            </div>
+
+            <div class="summary-box">
+                <div class="summary-row">
+                    <span>TOTAL:</span>
+                    <span style="color: var(--danger);" id="totalDisplay">Rp 0</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Uang Tunai (Rp)</label>
+                <input type="number" id="cashAmount" class="form-control" placeholder="0" oninput="calculateFinancials()">
+            </div>
+
+            <div class="change-box">
+                <span style="color: var(--text-muted);">Kembalian:</span>
+                <span style="font-weight: 700;" id="changeDisplay">Rp 0</span>
+            </div>
+
+            <button class="btn btn-success" style="margin-top: 12px;" onclick="processCheckout()">
+                <i class="fa-solid fa-check"></i> Selesai & Cetak
+            </button>
+        </div>
+
+        <div class="card" id="receiptSection" style="display: none;">
+            <div class="card-header">
+                <h2>Struk Cetak</h2>
+            </div>
+            <div class="receipt-container" id="receiptCaptureArea">
+                <div class="receipt-paper" id="receiptOutput"></div>
+            </div>
+
+            <button class="btn" style="margin-top: 12px; background: #22c55e;" onclick="shareReceiptAsImage()">
+                <i class="fa-brands fa-whatsapp"></i> Kirim ke WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let financials = { total: 0, cash: 0, change: 0 };
+
+        function resetFormInput() {
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodPrice').value = '';
+            document.getElementById('prodQty').value = '1';
+        }
+
+        function resetAllCart() {
+            if(confirm("Hapus seluruh daftar transaksi?")) {
+                cart = [];
+                document.getElementById('cashAmount').value = '';
+                document.getElementById('receiptSection').style.display = 'none';
+                updateCartUI();
+            }
+        }
+
+        function addToCart() {
+            const name = document.getElementById('prodName').value.trim();
+            const price = parseFloat(document.getElementById('prodPrice').value);
+            const qty = parseInt(document.getElementById('prodQty').value);
+
+            if (!name || isNaN(price) || isNaN(qty) || price <= 0 || qty <= 0) {
+                alert('Input data barang & harga belum valid.');
+                return;
+            }
+
+            const existIndex = cart.findIndex(item => item.name.toLowerCase() === name.toLowerCase());
+            if (existIndex > -1) {
+                cart[existIndex].qty += qty;
+                cart[existIndex].subtotal = cart[existIndex].qty * cart[existIndex].price;
+            } else {
+                cart.push({ name, price, qty, subtotal: price * qty });
+            }
+
+            resetFormInput();
+            updateCartUI();
+        }
+
+        function removeCartItem(idx) {
+            cart.splice(idx, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cartContainer');
+            const btnResetCart = document.getElementById('btnResetCart');
+            
+            if (cart.length === 0) {
+                container.innerHTML = '<div class="cart-empty">Keranjang masih kosong</div>';
+                btnResetCart.style.display = 'none';
+                financials = { total: 0, cash: 0, change: 0 };
+                renderFinancialsUI();
+                return;
+            }
+
+            btnResetCart.style.display = 'block';
+            container.innerHTML = '';
+
+            cart.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'cart-item';
+                row.innerHTML = `
+                    <div>
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-meta">${item.qty} x Rp ${item.price.toLocaleString('id-ID')}</div>
+                    </div>
+                    <div class="item-right">
+                        <span class="item-price">Rp ${item.subtotal.toLocaleString('id-ID')}</span>
+                        <button class="btn-del" onclick="removeCartItem(${index})"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            calculateFinancials();
+        }
+
+        function calculateFinancials() {
+            financials.total = cart.reduce((acc, item) => acc + item.subtotal, 0);
+            const cashInput = parseFloat(document.getElementById('cashAmount').value) || 0;
+            financials.cash = cashInput;
+            financials.change = financials.cash - financials.total;
+
+            renderFinancialsUI();
+        }
+
+        function renderFinancialsUI() {
+            document.getElementById('totalDisplay').innerText = 'Rp ' + financials.total.toLocaleString('id-ID');
+            const changeDisplay = document.getElementById('changeDisplay');
+            if (financials.cash === 0) {
+                changeDisplay.innerText = 'Rp 0';
+                changeDisplay.style.color = 'var(--text-dark)';
+            } else if (financials.change >= 0) {
+                changeDisplay.innerText = 'Rp ' + financials.change.toLocaleString('id-ID');
+                changeDisplay.style.color = 'var(--success)';
+            } else {
+                changeDisplay.innerText = 'Kurang Rp ' + Math.abs(financials.change).toLocaleString('id-ID');
+                changeDisplay.style.color = 'var(--danger)';
+            }
+        }
+
+        function processCheckout() {
+            if (cart.length === 0) { return alert('Keranjang belanja kosong.'); }
+            if (financials.cash < financials.total) { return alert('Uang pembayaran belum mencukupi.'); }
+
+            const receiptSection = document.getElementById('receiptSection');
+            const receiptOutput = document.getElementById('receiptOutput');
+            const stamp = new Date().toLocaleDateString('id-ID') + ' ' + new Date().toLocaleTimeString('id-ID');
+
+            let html = `
+                <div style="text-align: center; margin-bottom: 8px; font-weight: bold;">
+                    <span style="font-size: 14px;">MIRNA CAKES</span><br>
+                    <span style="font-size: 10px; font-weight: normal; color: #475569;">${stamp}</span>
+                </div>
+                <div style="border-top: 1px dashed #000; margin: 8px 0;"></div>
+            `;
+
+            cart.forEach(item => {
+                html += `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <div style="text-align: left; max-width: 65%; word-wrap: break-word;">${item.name}<br><span style="font-size:11px; color:#475569;">${item.qty} x Rp ${item.price.toLocaleString('id-ID')}</span></div>
+                        <div style="align-self: flex-end;">Rp ${item.subtotal.toLocaleString('id-ID')}</div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div style="border-top: 1px dashed #000; margin: 8px 0;"></div>
+                <div style="display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 2px;">
+                    <div>TOTAL:</div>
+                    <div>Rp ${financials.total.toLocaleString('id-ID')}</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 2px;">
+                    <div>Tunai:</div>
+                    <div>Rp ${financials.cash.toLocaleString('id-ID')}</div>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <div>Kembali:</div>
+                    <div>Rp ${financials.change.toLocaleString('id-ID')}</div>
+                </div>
+                <div style="border-top: 1px dashed #000; margin: 8px 0;"></div>
+                <div style="text-align: center; font-weight: bold; font-size: 11px; margin-top: 4px;">*** TERIMA KASIH ***</div>
+            `;
+
+            receiptOutput.innerHTML = html;
+            receiptSection.style.display = 'block';
+            receiptSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // FUNGSI UTAMA: MENGUBAH JADI GAMBAR DAN LANGSUNG SHARE KE WA
+        function shareReceiptAsImage() {
+            const receiptArea = document.getElementById('receiptCaptureArea');
+
+            // 1. Ambil jepretan area struk
+            html2canvas(receiptArea, {
+                backgroundColor: "#ffffff",
+                scale: 2 
+            }).then(async (canvas) => {
+                
+                // 2. Ubah canvas menjadi data Blob File PNG asli
+                canvas.toBlob(async (blob) => {
+                    if (!blob) {
+                        alert("Gagal memproses gambar struk.");
+                        return;
+                    }
+                    
+                    const file = new File([blob], `Struk_Mirna Cakes.png`, { type: "image/png" });
+                    
+                    // 3. Periksa apakah browser mendukung fitur kirim file langsung
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        try {
+                            // 4. Picu menu share bawaan HP, kamu tinggal pilih ikon "WhatsApp" dan pilih kontak pelanggan
+                            await navigator.share({
+                                files: [file],
+                                title: 'Struk Belanja Mirna Cakes',
+                                text: 'Ini untuk struk nya terimakasih🙏'
+                            });
+                        } catch (error) {
+                            console.log("Berbagi dibatalkan atau error: ", error);
+                        }
+                    } else {
+                        alert("Browser Anda tidak mendukung fitur kirim gambar langsung. Gambar akan diunduh otomatis.");
+                        // Fallback otomatis jika dibuka di browser jadul yang tidak mendukung Web Share
+                        const link = document.createElement('a');
+                        link.download = `Struk_Mirna Cakes.png`;
+                        link.href = canvas.toDataURL("image/png");
+                        link.click();
+                    }
+                }, "image/png");
+
+            });
+        }
+    </script>
+</body>
+</html>
